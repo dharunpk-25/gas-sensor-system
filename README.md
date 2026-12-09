@@ -112,5 +112,7 @@ The alarm starts when the reading reaches `GAS_ON_LEVEL` and clears only after i
 | 📟 LCD | A (backlight) | 5V through 220 Ω |
 | 📟 LCD | V0 (contrast) | Potentiometer output |
 | 🎛️ Potentiometer | VCC / GND | 5V / GND |
+---
+![Alt text description](https://github.com/dharunpk-25/gas-sensor-system/blob/7b531c991e7b4a5e6abf1a0db9907b1b52786b06/WhatsApp%20Image%202026-12-09%20at%206.44.26%20PM.jpeg)
 | 🟢 Green LED 1 | + leg | **D6** through 220 Ω |
 | 🟢 Green LED 2 | + leg | **D10** through 220
