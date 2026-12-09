@@ -1,105 +1,116 @@
-LPG Gas Leakage Detector (Arduino Uno)
+<div align="center">
 
-An Arduino-based gas leak detection system. It continuously reads an MQ-series LPG sensor, shows the gas level on a 16x2 LCD, and when the level crosses a set limit it raises an alarm, switches on an exhaust fan through a relay and moves a servo (for example to close a gas valve or open a vent).
+# 🔥 LPG Gas Leakage Detector 🚨
 
-Safety notice: This is a learning/demonstration project, not a certified safety device. Do not rely on it to protect people or property. Relays and brushed DC fans can spark and ignite leaked LPG, so keep switching parts away from any real gas leak. Test only with a very brief puff from an unlit lighter, in a ventilated area, with no flames nearby.
+### *Detect it. Alert it. Ventilate it.*
 
-Features
-Real-time gas level on a 16x2 LCD and over the Serial Monitor
-Sensor warm-up countdown at power-up
-Averaged sensor readings to reduce noise
-Two-level threshold (hysteresis) so the alarm does not flicker near the limit
-Blinking red LED and beeping buzzer during a leak
-Exhaust fan switched by a 5V relay
-SG90 servo moves to a leak position (valve close / vent open)
-Green LEDs show the safe state
-LCD contrast adjusted with a potentiometer
-Components
-No.	Component	Qty
-1	Arduino Uno R3	1
-2	16x2 LCD Display	1
-3	DC Cooling Fan	1
-4	SG90 Servo Motor	1
-5	LPG Gas Sensor (MQ-series)	1
-6	5V Single Channel Relay Module	1
-7	Buzzer (active)	1
-8	Potentiometer Module	1
-9	Perfboard	1
-10	Green LED	2
-11	Red LED	1
+An Arduino-powered safety prototype that senses LPG leaks, sounds the alarm, starts an exhaust fan and moves a servo, all in real time.
 
-Also needed: 220 ohm resistors for the LEDs and LCD backlight, jumper wires, and a fan power supply that matches the fan's voltage.
+<br>
 
-Pin Connections
-Component	Pin	Arduino / Connection
-MQ gas sensor	AO	A0
-MQ gas sensor	VCC / GND	5V / GND
-LCD	RS	D12
-LCD	E	D11
-LCD	D4, D5, D6, D7	D5, D4, D3, D2
-LCD	VSS, RW, K	GND
-LCD	VDD	5V
-LCD	A (backlight)	5V through 220 ohm
-LCD	V0 (contrast)	Potentiometer output
-Potentiometer	VCC / GND	5V / GND
-Green LED 1	+ leg	D6 through 220 ohm
-Green LED 2	+ leg	D10 through 220 ohm
-Red LED	+ leg	D13 through 220 ohm
-All LEDs	- leg	GND
-Buzzer	+ / -	D7 / GND
-Relay module	IN	D8
-Relay module	VCC / GND	5V / GND
-Servo SG90	Signal	D9
-Servo SG90	VCC / GND	5V / GND
+![Arduino](https://img.shields.io/badge/Arduino-Uno_R3-00979D?style=for-the-badge&logo=arduino&logoColor=white)
+![C++](https://img.shields.io/badge/Language-C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+![Sensor](https://img.shields.io/badge/Sensor-MQ_Series-E74C3C?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Working-2ECC71?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-F1C40F?style=for-the-badge)
 
-Fan wiring: fan power supply + goes to relay COM, relay NO goes to fan +, and fan - goes back to the supply -.
+</div>
 
-How It Works
-State	Green LEDs	Red LED	Buzzer	Fan	Servo	LCD
-Safe	ON	OFF	OFF	OFF	0 deg	Status: SAFE
-Leak	OFF	Blinking	Beeping	ON	90 deg	!! GAS LEAK !!
+---
 
-The alarm starts when the reading reaches GAS_ON_LEVEL and stops only after it falls below GAS_OFF_LEVEL.
+## 📑 Table of Contents
 
-Setup and Upload
-Install the Arduino IDE.
-Wire the circuit as shown above.
-Open gas_leak_detector.ino in the Arduino IDE.
-Select Tools > Board > Arduino Uno and the correct Port.
-Click Upload.
-Open Serial Monitor at 9600 baud to see live readings.
+- [✨ Features](#-features)
+- [🧰 Components](#-components)
+- [🔄 How It Works](#-how-it-works)
+- [🔌 Circuit Connections](#-circuit-connections)
+- [🚀 Getting Started](#-getting-started)
+- [🎛️ Calibration](#️-calibration)
+- [⚙️ Configuration](#️-configuration)
+- [🛠️ Troubleshooting](#️-troubleshooting)
+- [📂 Project Structure](#-project-structure)
+- [🔮 Future Improvements](#-future-improvements)
+- [📜 License](#-license)
 
-The LiquidCrystal and Servo libraries are bundled with the Arduino IDE, so nothing extra needs to be installed.
+---
 
-Calibration
+## ✨ Features
 
-The MQ sensor needs a few minutes of warm-up on first use, and readings vary between sensors.
+| | Feature | Description |
+|:-:|---|---|
+| 📟 | **Live Display** | Gas level and status shown on a 16x2 LCD and the Serial Monitor |
+| ⏳ | **Warm-up Countdown** | Gives the MQ sensor time to heat up before measuring |
+| 📊 | **Smoothed Readings** | Averages 10 samples to reduce sensor noise |
+| 🎚️ | **Smart Thresholds** | Separate ON/OFF levels (hysteresis) stop the alarm from flickering |
+| 🔴 | **Visual Alert** | Red LED blinks during a leak, green LEDs glow when safe |
+| 🔔 | **Audible Alert** | Buzzer beeps in sync with the red LED |
+| 🌀 | **Auto Ventilation** | Exhaust fan switched on through a 5V relay |
+| 🦾 | **Servo Action** | SG90 moves to a leak position (close a valve or open a vent) |
+| 🎛️ | **Adjustable Contrast** | Potentiometer sets the LCD contrast |
 
-Power the circuit in clean air and note the reading in the Serial Monitor.
-Set GAS_ON_LEVEL about 150 above that reading.
-Set GAS_OFF_LEVEL about 50 below GAS_ON_LEVEL.
-Re-upload and test.
-Configuration
+---
 
-Settings at the top of gas_leak_detector.ino:
+## 🧰 Components
 
-Setting	Default	Description
-GAS_ON_LEVEL	400	Reading that triggers the alarm
-GAS_OFF_LEVEL	350	Reading below which the alarm clears
-RELAY_ACTIVE_LOW	true	Set to false if the fan behaves in reverse
-SERVO_SAFE / SERVO_LEAK	0 / 90	Servo angles for each state
-WARMUP_SECONDS	30	Sensor warm-up countdown
-BLINK_MS	300	Blink and beep interval in milliseconds
-Troubleshooting
-LCD blank or only blocks: turn the potentiometer to adjust contrast.
-Fan runs when it should be off: set RELAY_ACTIVE_LOW to false.
-Arduino resets when the servo or fan starts: power the servo from a separate 5V supply and connect its GND to the Arduino GND.
-Readings always high or unstable: let the sensor warm up longer and check the wiring.
-Project Structure
-.
-├── gas_leak_detector.ino
-└── README.md
-Future Improvements
-Add GSM or Wi-Fi alerts (SMS / app notification)
-Log readings to an SD card
-Use a solid-state relay to avoid switching sparks
+| No. | Component | Qty |
+|:-:|---|:-:|
+| 1 | Arduino Uno R3 | 1 |
+| 2 | 16x2 LCD Display | 1 |
+| 3 | DC Cooling Fan | 1 |
+| 4 | SG90 Servo Motor | 1 |
+| 5 | LPG Gas Sensor (MQ-series) | 1 |
+| 6 | 5V Single Channel Relay Module | 1 |
+| 7 | Buzzer (active) | 1 |
+| 8 | Potentiometer Module | 1 |
+| 9 | Perfboard | 1 |
+| 10 | Green LED | 2 |
+| 11 | Red LED | 1 |
+
+> 💡 **Also needed:** 220 Ω resistors (LEDs and LCD backlight), jumper wires, and a fan power supply that matches the fan's voltage.
+
+---
+
+## 🔄 How It Works
+
+```mermaid
+flowchart TD
+    A([⚡ Power On]) --> B[⏳ Sensor Warm-up]
+    B --> C[📊 Read Gas Level]
+    C --> D{Level ≥ ON limit?}
+    D -- No --> E[✅ SAFE<br/>Green LEDs ON]
+    D -- Yes --> F[🚨 LEAK<br/>Red LED + Buzzer<br/>Fan ON + Servo moves]
+    E --> C
+    F --> G{Level < OFF limit?}
+    G -- No --> F
+    G -- Yes --> E
+```
+
+### System States
+
+| State | 🟢 Green LEDs | 🔴 Red LED | 🔔 Buzzer | 🌀 Fan | 🦾 Servo | 📟 LCD |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| **Safe** | ON | OFF | OFF | OFF | 0° | `Status: SAFE` |
+| **Leak** | OFF | Blinking | Beeping | ON | 90° | `!! GAS LEAK !!` |
+
+The alarm starts when the reading reaches `GAS_ON_LEVEL` and clears only after it drops below `GAS_OFF_LEVEL`.
+
+---
+
+## 🔌 Circuit Connections
+
+### Pin Map
+
+| Component | Pin | Arduino / Connection |
+|---|---|---|
+| 🧪 MQ Gas Sensor | AO | **A0** |
+| 🧪 MQ Gas Sensor | VCC / GND | 5V / GND |
+| 📟 LCD | RS | **D12** |
+| 📟 LCD | E | **D11** |
+| 📟 LCD | D4, D5, D6, D7 | **D5, D4, D3, D2** |
+| 📟 LCD | VSS, RW, K | GND |
+| 📟 LCD | VDD | 5V |
+| 📟 LCD | A (backlight) | 5V through 220 Ω |
+| 📟 LCD | V0 (contrast) | Potentiometer output |
+| 🎛️ Potentiometer | VCC / GND | 5V / GND |
+| 🟢 Green LED 1 | + leg | **D6** through 220 Ω |
+| 🟢 Green LED 2 | + leg | **D10** through 220
